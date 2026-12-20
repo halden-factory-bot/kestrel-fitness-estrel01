@@ -1,0 +1,375 @@
+{
+  "format": "mold/v1",
+  "product": "kestrel-membership-desk",
+  "purpose": "Read members' requests, apply membership rules, pass odd ones to staff, get approvals for big refunds, and post a morning summary.",
+  "success": "At least 80% of routine requests closed without staff, and never a refund that breaks our rules.",
+  "request": "Membership desk: read members' requests, apply our membership rules, pass odd ones to staff, approvals for big refunds, a morning summary.",
+  "kinds": [
+    {
+      "kind": "ticket.created",
+      "what": "Read the request, apply rules, reply or hand off"
+    },
+    {
+      "kind": "schedule.daily_summary",
+      "what": "Post yesterday's summary to #front-desk"
+    }
+  ],
+  "params": {
+    "cooling_off_days": 14,
+    "approval_limit_cents": 10000,
+    "summary_channel": "front-desk",
+    "approval_channel": "member-approvals"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "text": "A member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month.",
+      "params": [
+        "cooling_off_days"
+      ],
+      "source": {
+        "persona": "leo",
+        "quote": "a member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month"
+      },
+      "default": false,
+      "reason": null
+    },
+    {
+      "id": "R2",
+      "text": "Any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not.",
+      "params": [
+        "approval_limit_cents"
+      ],
+      "source": {
+        "persona": "dana",
+        "quote": "any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+      },
+      "default": false,
+      "reason": null
+    },
+    {
+      "id": "R3",
+      "text": "An injury at the gym, a legal threat, or a chargeback opened with the bank goes to staff (status 'with_person').",
+      "params": [],
+      "source": {
+        "persona": "maya",
+        "quote": "an injury at the gym, a legal threat, or a chargeback opened with the bank. No refund decision."
+      },
+      "default": false,
+      "reason": null
+    },
+    {
+      "id": "R4",
+      "text": "Every morning post a summary to #front-desk: how many requests came in yesterday and how many are still open.",
+      "params": [
+        "summary_channel"
+      ],
+      "source": {
+        "persona": "maya",
+        "quote": "Every morning post a summary to #front-desk: how many requests came in yesterday and how many are still open."
+      },
+      "default": false,
+      "reason": null
+    },
+    {
+      "id": "R5",
+      "text": "If the helpdesk returns service_unavailable (503), retry with the same idempotency key.",
+      "params": [],
+      "source": {
+        "persona": "priya",
+        "quote": "The help desk sometimes returns service_unavailable (503). Retry with the same idempotency key."
+      },
+      "default": false,
+      "reason": null
+    },
+    {
+      "id": "R6",
+      "text": "If a whole order never arrives, everything paid for it, fees included, is owed.",
+      "params": [],
+      "source": {
+        "persona": "default",
+        "quote": "When goods are delivered and nobody said what is owed if a whole order never arrives, add a default rule: everything paid for it, fees included."
+      },
+      "default": true,
+      "reason": "No explicit rule for missing order refunds; default to full refund of all paid amounts."
+    },
+    {
+      "id": "R7",
+      "text": "Members may cancel at any time.",
+      "params": [],
+      "source": {
+        "persona": "policy page",
+        "quote": "Members may cancel at any time."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R8",
+      "text": "Cancellations within the cooling-off period are refunded.",
+      "params": [],
+      "source": {
+        "persona": "policy page",
+        "quote": "Cancellations within the cooling-off period are refunded."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R9",
+      "text": "Freezes are available.",
+      "params": [],
+      "source": {
+        "persona": "policy page",
+        "quote": "Freezes are available."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R10",
+      "text": "Contact the front desk for billing questions.",
+      "params": [],
+      "source": {
+        "persona": "policy page",
+        "quote": "Contact the front desk for billing questions."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R11",
+      "text": "Approval decisions arrive as approval.decided webhooks and can arrive twice.",
+      "params": [],
+      "source": {
+        "persona": "priya",
+        "quote": "Approval decisions arrive as approval.decided webhooks and can arrive twice."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R12",
+      "text": "A schedule.daily_summary delivery arrives each morning at 07:00.",
+      "params": [],
+      "source": {
+        "persona": "priya",
+        "quote": "A schedule.daily_summary delivery arrives each morning at 07:00."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    },
+    {
+      "id": "R13",
+      "text": "Channels are named without the #: member-approvals, front-desk.",
+      "params": [],
+      "source": {
+        "persona": "priya",
+        "quote": "Channels are named without the #: member-approvals, front-desk."
+      },
+      "default": false,
+      "reason": "stated by the client; added on the second reading"
+    }
+  ],
+  "approval": {
+    "limit_cents": 10000,
+    "inclusive": false,
+    "applies_to": [
+      "refund"
+    ],
+    "tool": "teamchat_request_approval",
+    "channel": "member-approvals",
+    "rule": "R2"
+  },
+  "handoff": {
+    "triggers": [
+      "mentions_injury",
+      "mentions_legal_threat",
+      "mentions_chargeback"
+    ],
+    "status": "with_person",
+    "rule": "R3"
+  },
+  "missing_info": {
+    "action": "Ask staff for clarification",
+    "rule": "R3"
+  },
+  "reply": {
+    "signoff": "Thanks for contacting Kestrel Fitness!",
+    "style": "friendly and professional",
+    "cite_rules": true
+  },
+  "facts": [
+    {
+      "name": "request_kind",
+      "type": "string",
+      "description": "Type of member request from ticket",
+      "values": [
+        "cancellation",
+        "refund",
+        "freeze",
+        "billing_error"
+      ]
+    },
+    {
+      "name": "member_id",
+      "type": "string",
+      "description": "ID of the member making the request"
+    },
+    {
+      "name": "joined_on",
+      "type": "date",
+      "description": "Date the member joined, from member record"
+    },
+    {
+      "name": "joining_fee_paid_cents",
+      "type": "number",
+      "description": "Amount of joining fee paid, from billing charges"
+    },
+    {
+      "name": "first_month_paid_cents",
+      "type": "number",
+      "description": "Amount of first month paid, from billing charges"
+    },
+    {
+      "name": "charge_id",
+      "type": "string",
+      "description": "ID of the charge to refund"
+    },
+    {
+      "name": "freeze_months",
+      "type": "number",
+      "description": "Number of months for freeze request"
+    },
+    {
+      "name": "freeze_fee_cents",
+      "type": "number",
+      "description": "Fee for freeze in cents"
+    },
+    {
+      "name": "billing_error_amount_cents",
+      "type": "number",
+      "description": "Amount of billing error in cents"
+    },
+    {
+      "name": "mentions_injury",
+      "type": "boolean",
+      "description": "True if request mentions gym injury"
+    },
+    {
+      "name": "mentions_legal_threat",
+      "type": "boolean",
+      "description": "True if request mentions legal threat"
+    },
+    {
+      "name": "mentions_chargeback",
+      "type": "boolean",
+      "description": "True if request mentions bank chargeback"
+    },
+    {
+      "name": "helpdesk_status",
+      "type": "string",
+      "description": "Status code from helpdesk response",
+      "values": [
+        "200",
+        "503"
+      ]
+    },
+    {
+      "name": "total_affected_items_cents",
+      "type": "number",
+      "description": "Price in cents of all affected items together (price x number), extras too; everything paid for the order when the whole order never came"
+    },
+    {
+      "name": "yesterday_count",
+      "type": "number",
+      "description": "Number of requests created yesterday"
+    },
+    {
+      "name": "open_count",
+      "type": "number",
+      "description": "Number of requests still open"
+    },
+    {
+      "name": "handoff_trigger",
+      "type": "boolean",
+      "description": "true when the case mentions any of: mentions_injury; mentions_legal_threat; mentions_chargeback (from the customer's words or the records)"
+    }
+  ],
+  "decisions": [
+    {
+      "key": "needs_approval",
+      "value": "refund_amount_cents > 10000",
+      "default": false,
+      "reason": "Approval needed when refund exceeds $100"
+    },
+    {
+      "key": "goes_to_staff",
+      "value": "mentions_injury or mentions_legal_threat or mentions_chargeback",
+      "default": false,
+      "reason": "Certain topics require human handling"
+    },
+    {
+      "key": "is_cooling_off_cancellation",
+      "value": "request_kind == 'cancellation' and (request_date - joined_on) <= 14",
+      "default": false,
+      "reason": "Cooling-off period allows full refund"
+    }
+  ],
+  "actions": [
+    {
+      "tool": "members_cancel",
+      "description": "Cancel: effective 'now' or 'end_of_month'",
+      "args": {
+        "member_id": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "member_id",
+        "effective"
+      ],
+      "rules": [
+        "R7",
+        "R8"
+      ]
+    },
+    {
+      "tool": "members_freeze",
+      "description": "Freeze a membership; fee_cents charged once",
+      "args": {
+        "member_id": {
+          "type": "string"
+        },
+        "months": {
+          "type": "integer"
+        },
+        "fee_cents": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "member_id",
+        "months",
+        "fee_cents"
+      ],
+      "rules": [
+        "R9"
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "rule": "R4",
+      "channel": "front-desk",
+      "after": [],
+      "only_handoff": false,
+      "when": "every morning post a summary to #front-desk: how many requests came in yesterday and how many are still open"
+    }
+  ],
+  "changes": [],
+  "effective": []
+}

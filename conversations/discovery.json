@@ -1,0 +1,182 @@
+[
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What needs your approval before it happens?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "leo",
+    "role": "support-team-lead",
+    "question": "What needs your approval before it happens?",
+    "answer": "I can walk you through cancellations, freezes, identification or replies."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "What needs your approval before it happens?",
+    "answer": "Ask me about errors, duplicates, schedules or channels."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What does your team always do in this work that is not written down anywhere?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "Does anything need a person's approval before it happens, above what amount, and who approves it where?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What does success look like for this software?",
+    "answer": "At least 80% of routine requests closed without staff, and never a refund that breaks our rules."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "Which requests go to staff instead of the software?",
+    "answer": "K6 Hand to a person: an injury at the gym, a legal threat, or a chargeback opened with the bank. No refund decision."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What goes in yesterday's summary posted every morning?",
+    "answer": "Every morning post a summary to #front-desk: how many requests came in yesterday and how many are still open."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "What happens to a refund of $101?",
+    "answer": "Ask me about approvals, fees or billing errors."
+  },
+  {
+    "persona": "leo",
+    "role": "support-team-lead",
+    "question": "How does a member cancel their membership?",
+    "answer": "K1 Cooling-off: a member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "What errors should we expect from member requests?",
+    "answer": "The help desk sometimes returns service_unavailable (503). Retry with the same idempotency key."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What can go wrong with what you deliver to members?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "What proof is needed for a refund?",
+    "answer": "Ask me about approvals, fees or billing errors."
+  },
+  {
+    "persona": "leo",
+    "role": "support-team-lead",
+    "question": "What happens when the same customer writes twice about one thing?",
+    "answer": "I can walk you through cancellations, freezes, identification or replies."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What decides a cancellation request?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What decides a refund request?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What decides a freeze request?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "What decides a billing error request?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "What are the rules for duplicates? What is allowed, until when, and who approves or must be told?",
+    "answer": "Approval decisions arrive as approval.decided webhooks and can arrive twice."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "What are the rules for schedules? What is allowed, until when, and who approves or must be told?",
+    "answer": "A schedule.daily_summary delivery arrives each morning at 07:00."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "What are the rules for channels? What is allowed, until when, and who approves or must be told?",
+    "answer": "Channels are named without the #: member-approvals, front-desk."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "What are the rules for fees? What is allowed, until when, and who approves or must be told?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "What are the rules for billing errors? What is allowed, until when, and who approves or must be told?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "A member cancels on day 13 after paying a $120 joining fee: how much is refunded, and does it need approval?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "maya",
+    "role": "owner",
+    "question": "A member cancels on day 20 after paying $59 for month one: how much do they get back, if anything?",
+    "answer": "Ask me about success, what goes to staff, or the morning summary."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "A member cancels on day 14 after paying a $100 joining fee: is it refunded, and does it need approval?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "dana",
+    "role": "finance-lead",
+    "question": "A member cancels on day 13 after paying a $100 joining fee: does the full refund need approval?",
+    "answer": "K5 Approval: any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "A member cancels on day 13 and the refund needs approval: if two approval.decided webhooks arrive, does the member get refunded once or twice?",
+    "answer": "Approval decisions arrive as approval.decided webhooks and can arrive twice."
+  },
+  {
+    "persona": "leo",
+    "role": "support-team-lead",
+    "question": "A member cancels on day 13 and the refund is approved: does the front desk tell the member, and how?",
+    "answer": "K1 Cooling-off: a member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month."
+  },
+  {
+    "persona": "priya",
+    "role": "it-engineer",
+    "question": "The 07:00 summary post fails with 503: does it retry with the same idempotency key, and what if it keeps failing?",
+    "answer": "The help desk sometimes returns service_unavailable (503). Retry with the same idempotency key."
+  }
+]
