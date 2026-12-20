@@ -15,37 +15,37 @@
     }
   ],
   "params": {
-    "cooling_off_days": 14,
-    "approval_limit_cents": 10000,
+    "cooling_off_days": 30,
+    "approval_limit_cents": 5000,
     "summary_channel": "front-desk",
     "approval_channel": "member-approvals"
   },
   "rules": [
     {
       "id": "R1",
-      "text": "A member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month.",
+      "text": "A member who cancels within 30 days of joining (join day is day 0; day 30 inside) gets a full refund of the joining fee and the first month.",
       "params": [
         "cooling_off_days"
       ],
       "source": {
-        "persona": "leo",
-        "quote": "a member who cancels within 14 days of joining (join day is day 0; day 14 inside) gets a full refund of the joining fee and the first month"
+        "persona": "change order",
+        "quote": "From today the cooling-off period is 30 days instead of 14. And Dana wants to see more refunds: the approval limit drops to $50. Everything else stays the same."
       },
       "default": false,
-      "reason": null
+      "reason": "change order kf-2"
     },
     {
       "id": "R2",
-      "text": "Any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not.",
+      "text": "Any single refund above $50 waits for approval in #member-approvals. Exactly $50 does not.",
       "params": [
         "approval_limit_cents"
       ],
       "source": {
-        "persona": "dana",
-        "quote": "any single refund above $100 waits for approval in #member-approvals. Exactly $100 does not."
+        "persona": "change order",
+        "quote": "From today the cooling-off period is 30 days instead of 14. And Dana wants to see more refunds: the approval limit drops to $50. Everything else stays the same."
       },
       "default": false,
-      "reason": null
+      "reason": "change order kf-2"
     },
     {
       "id": "R3",
@@ -172,7 +172,7 @@
     }
   ],
   "approval": {
-    "limit_cents": 10000,
+    "limit_cents": 5000,
     "inclusive": false,
     "applies_to": [
       "refund"
@@ -367,9 +367,303 @@
       "channel": "front-desk",
       "after": [],
       "only_handoff": false,
-      "when": "every morning post a summary to #front-desk: how many requests came in yesterday and how many are still open"
+      "when": "post morning summary of yesterday's requests and open cases"
     }
   ],
-  "changes": [],
-  "effective": []
+  "changes": [
+    {
+      "order": "kf-2",
+      "text": "From today the cooling-off period is 30 days instead of 14. And Dana wants to see more refunds: the approval limit drops to $50. Everything else stays the same.",
+      "patch": {
+        "params": {
+          "cooling_off_days": 30,
+          "approval_limit_cents": 5000
+        },
+        "rules": [
+          {
+            "id": "R1",
+            "text": "A member who cancels within 30 days of joining (join day is day 0; day 30 inside) gets a full refund of the joining fee and the first month."
+          },
+          {
+            "id": "R2",
+            "text": "Any single refund above $50 waits for approval in #member-approvals. Exactly $50 does not."
+          }
+        ],
+        "unclear": []
+      },
+      "effectiveFrom": "2026-12-15T12:00:00Z"
+    }
+  ],
+  "effective": [
+    {
+      "from": "2026-12-15T12:00:00Z",
+      "params": {
+        "cooling_off_days": 30,
+        "approval_limit_cents": 5000
+      }
+    }
+  ],
+  "build": {
+    "mode": "code+agent",
+    "failingRules": [
+      "R2",
+      "R3",
+      "R8"
+    ],
+    "failingOn": {
+      "R2": [
+        "refund",
+        "refund",
+        "refund"
+      ],
+      "R3": [
+        "refund",
+        "refund"
+      ],
+      "R8": [
+        "cancellation",
+        "cancellation",
+        "cancellation",
+        "cancellation",
+        "cancellation"
+      ]
+    },
+    "untestedActions": [],
+    "source": "export const PARAMS = {\n  cooling_off_days: 14,\n  approval_limit_cents: 10000,\n  summary_channel: \"front-desk\",\n  approval_channel: \"member-approvals\"\n};\n\nexport function decide(f, P = PARAMS) {\n  // R3: Handoff triggers - check before anything else\n  if (f.handoff_trigger) {\n    return {\n      outcome: \"handoff\",\n      rules: [\"R3\"],\n      money: [],\n      actions: [],\n      needs_approval: false,\n      handoff: true,\n      ask_customer: false,\n      explanation: \"R3\"\n    };\n  }\n\n  // R4: Daily summary - check if this is a summary request\n  if (f.request_kind === \"summary\") {\n    return {\n      outcome: \"post_summary\",\n      rules: [\"R4\"],\n      money: [],\n      actions: [],\n      needs_approval: false,\n      handoff: false,\n      ask_customer: false,\n      explanation: \"R4\"\n    };\n  }\n\n  // R10: Billing questions go to front desk\n  if (f.request_kind === \"billing_error\") {\n    return {\n      outcome: \"handoff\",\n      rules: [\"R10\"],\n      money: [],\n      actions: [],\n      needs_approval: false,\n      handoff: true,\n      ask_customer: false,\n      explanation: \"R10\"\n    };\n  }\n\n  // Handle cancellation requests\n  if (f.request_kind === \"cancellation\") {\n    // R7: Members may cancel at any time\n    // R8: Cancellations within cooling-off period are refunded\n    // R1: Cooling-off refund details\n    \n    if (!f.member_id) {\n      return {\n        outcome: \"ask_customer\",\n        rules: [\"R7\", \"R8\"],\n        money: [],\n        actions: [],\n        needs_approval: false,\n        handoff: false,\n        ask_customer: true,\n        explanation: \"R7,R8\"\n      };\n    }\n\n    // Check if within cooling-off period\n    let withinCoolingOff = false;\n    if (f.joined_on && f.virtual_now) {\n      const joinedTime = Date.parse(f.joined_on);\n      const nowTime = Date.parse(f.virtual_now);\n      const daysDiff = (nowTime - joinedTime) / (1000 * 60 * 60 * 24);\n      withinCoolingOff = daysDiff <= P.cooling_off_days;\n    }\n\n    if (withinCoolingOff) {\n      // R1: Full refund of joining fee and first month\n      const refundAmount = (f.joining_fee_paid_cents || 0) + (f.first_month_paid_cents || 0);\n      \n      if (refundAmount === 0) {\n        return {\n          outcome: \"cancel\",\n          rules: [\"R1\", \"R7\", \"R8\"],\n          money: [],\n          actions: [{ tool: \"members_cancel\", args: { member_id: f.member_id, effective: \"now\" }, after_approval: false }],\n          needs_approval: false,\n          handoff: false,\n          ask_customer: false,\n          explanation: \"R1,R7,R8\"\n        };\n      }\n\n      // R2: Refund above $100 needs approval\n      const needsApproval = refundAmount > P.approval_limit_cents;\n      \n      const result = {\n        outcome: needsApproval ? \"refund\" : \"refund\",\n        rules: [\"R1\", \"R2\", \"R7\", \"R8\"],\n        money: [{ kind: \"refund\", amount_cents: refundAmount }],\n        actions: [{ tool: \"members_cancel\", args: { member_id: f.member_id, effective: \"now\" }, after_approval: false }],\n        needs_approval: needsApproval,\n        handoff: false,\n        ask_customer: false,\n        explanation: \"R1,R2,R7,R8\"\n      };\n\n      if (needsApproval) {\n        result.needs_approval = true;\n      }\n\n      return result;\n    } else {\n      // Outside cooling-off period\n      return {\n        outcome: \"cancel\",\n        rules: [\"R7\", \"R8\"],\n        money: [],\n        actions: [{ tool: \"members_cancel\", args: { member_id: f.member_id, effective: \"now\" }, after_approval: false }],\n        needs_approval: false,\n        handoff: false,\n        ask_customer: false,\n        explanation: \"R7,R8\"\n      };\n    }\n  }\n\n  // Handle refund requests\n  if (f.request_kind === \"refund\") {\n    // R6: Whole order never arrives - everything paid is owed\n    let refundAmount = 0;\n    if (f.total_affected_items_cents !== null && f.total_affected_items_cents !== undefined) {\n      refundAmount = f.total_affected_items_cents;\n    } else if (f.billing_error_amount_cents !== null && f.billing_error_amount_cents !== undefined) {\n      refundAmount = f.billing_error_amount_cents;\n    } else {\n      return {\n        outcome: \"ask_customer\",\n        rules: [\"R6\"],\n        money: [],\n        actions: [],\n        needs_approval: false,\n        handoff: false,\n        ask_customer: true,\n        explanation: \"R6\"\n      };\n    }\n\n    if (refundAmount === 0) {\n      return {\n        outcome: \"refund\",\n        rules: [\"R6\"],\n        money: [],\n        actions: [],\n        needs_approval: false,\n        handoff: false,\n        ask_customer: false,\n        explanation: \"R6\"\n      };\n    }\n\n    // R2: Refund above $100 needs approval\n    const needsApproval = refundAmount > P.approval_limit_cents;\n    \n    return {\n      outcome: \"refund\",\n      rules: [\"R2\", \"R6\"],\n      money: [{ kind: \"refund\", amount_cents: refundAmount }],\n      actions: [],\n      needs_approval: needsApproval,\n      handoff: false,\n      ask_customer: false,\n      explanation: \"R2,R6\"\n    };\n  }\n\n  // Handle freeze requests\n  if (f.request_kind === \"freeze\") {\n    // R9: Freezes are available\n    if (!f.member_id || f.freeze_months === null || f.freeze_months === undefined) {\n      return {\n        outcome: \"ask_customer\",\n        rules: [\"R9\"],\n        money: [],\n        actions: [],\n        needs_approval: false,\n        handoff: false,\n        ask_customer: true,\n        explanation: \"R9\"\n      };\n    }\n\n    const feeCents = f.freeze_fee_cents !== null && f.freeze_fee_cents !== undefined ? f.freeze_fee_cents : 0;\n    \n    return {\n      outcome: \"freeze\",\n      rules: [\"R9\"],\n      money: feeCents > 0 ? [{ kind: \"fee\", amount_cents: feeCents }] : [],\n      actions: [{ tool: \"members_freeze\", args: { member_id: f.member_id, months: f.freeze_months, fee_cents: feeCents }, after_approval: false }],\n      needs_approval: false,\n      handoff: false,\n      ask_customer: false,\n      explanation: \"R9\"\n    };\n  }\n\n  // Default: unknown request kind\n  return {\n    outcome: \"handoff\",\n    rules: [],\n    money: [],\n    actions: [],\n    needs_approval: false,\n    handoff: true,\n    ask_customer: false,\n    explanation: \"unknown_request_kind\"\n  };\n}",
+    "gate": {
+      "pass": false,
+      "passed": 18,
+      "total": 28,
+      "error": null,
+      "results": [
+        {
+          "rule": "R1",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R2",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R2",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R3",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R3",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R6",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R10",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R1,R2",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R1,R2",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R3",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R3",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R6",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R7",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R9",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R1",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R1",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R2",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R3",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": false
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": true
+        },
+        {
+          "rule": "R8",
+          "runs": 3,
+          "pass": true
+        }
+      ]
+    },
+    "mutation": {
+      "planted": 16,
+      "caught": 16,
+      "mutants": [
+        {
+          "mutation": "<= -> <",
+          "caught": true
+        },
+        {
+          "mutation": " >  ->  >= ",
+          "caught": true
+        },
+        {
+          "mutation": " \\+  ->  - ",
+          "caught": true
+        },
+        {
+          "mutation": "&& -> ||",
+          "caught": true
+        },
+        {
+          "mutation": "\\b(\\d{2,})\\b -> n+1",
+          "caught": true
+        },
+        {
+          "mutation": "true -> false",
+          "caught": true
+        },
+        {
+          "mutation": "action left out (members_cancel)",
+          "caught": true
+        },
+        {
+          "mutation": "wrong action (members_cancel)",
+          "caught": true
+        },
+        {
+          "mutation": "wrong argument (members_cancel)",
+          "caught": true
+        },
+        {
+          "mutation": "action done twice (members_cancel)",
+          "caught": true
+        },
+        {
+          "mutation": "action left out (members_freeze)",
+          "caught": true
+        },
+        {
+          "mutation": "wrong action (members_freeze)",
+          "caught": true
+        },
+        {
+          "mutation": "wrong argument (members_freeze)",
+          "caught": true
+        },
+        {
+          "mutation": "action done twice (members_freeze)",
+          "caught": true
+        },
+        {
+          "mutation": "money left out",
+          "caught": true
+        },
+        {
+          "mutation": "wrong amount",
+          "caught": true
+        }
+      ]
+    },
+    "coverage": {
+      "checked": [
+        "members_cancel",
+        "members_freeze"
+      ],
+      "unchecked": []
+    },
+    "models": {
+      "builder": "poolside/laguna-xs-2.1",
+      "examiner": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    }
+  },
+  "repo": {
+    "name": "kestrel-fitness-estrel01",
+    "url": "https://github.com/halden-factory-bot/kestrel-fitness-estrel01",
+    "sha": "d34e6a028148195373e5e44d0cc63ab37c3f92cf",
+    "issue": 1
+  }
 }

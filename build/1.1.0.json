@@ -1,0 +1,315 @@
+{
+  "version": "1.1.0",
+  "mode": "code+agent",
+  "failing_rules": [
+    "R1,R8,R7",
+    "R1"
+  ],
+  "failing_on": {
+    "R1,R8,R7": [
+      "cancellation"
+    ],
+    "R1": [
+      "cancellation",
+      "cancellation"
+    ]
+  },
+  "untested_actions": [],
+  "set_aside_checks": 9,
+  "off_schema_checks": 6,
+  "models": {
+    "builder": "poolside/laguna-xs-2.1",
+    "examiner": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "gate": {
+    "pass": false,
+    "passed": 38,
+    "total": 41,
+    "error": null,
+    "results": [
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R9",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R10",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R9",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R10",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2,R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2,R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R8,R7",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R1,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R9",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2,R8,R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R10",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": true
+      }
+    ]
+  },
+  "mutation": {
+    "planted": 16,
+    "caught": 15,
+    "mutants": [
+      {
+        "mutation": "<= -> <",
+        "caught": true
+      },
+      {
+        "mutation": " >  ->  >= ",
+        "caught": true
+      },
+      {
+        "mutation": " \\+  ->  - ",
+        "caught": true
+      },
+      {
+        "mutation": "&& -> ||",
+        "caught": true
+      },
+      {
+        "mutation": "\\b(\\d{2,})\\b -> n+1",
+        "caught": false
+      },
+      {
+        "mutation": "true -> false",
+        "caught": true
+      },
+      {
+        "mutation": "action left out (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong action (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong argument (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "action done twice (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "action left out (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong action (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong argument (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "action done twice (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "money left out",
+        "caught": true
+      },
+      {
+        "mutation": "wrong amount",
+        "caught": true
+      }
+    ]
+  },
+  "action_coverage": {
+    "checked": [
+      "members_cancel",
+      "members_freeze"
+    ],
+    "unchecked": []
+  },
+  "at": "2026-12-20T06:53:04.123Z"
+}
