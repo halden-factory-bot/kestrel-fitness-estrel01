@@ -1,0 +1,260 @@
+{
+  "version": "1.0.0",
+  "mode": "code+agent",
+  "failing_rules": [
+    "R2",
+    "R3",
+    "R8"
+  ],
+  "failing_on": {
+    "R2": [
+      "refund",
+      "refund",
+      "refund"
+    ],
+    "R3": [
+      "refund",
+      "refund"
+    ],
+    "R8": [
+      "cancellation",
+      "cancellation",
+      "cancellation",
+      "cancellation",
+      "cancellation"
+    ]
+  },
+  "untested_actions": [],
+  "set_aside_checks": 2,
+  "off_schema_checks": 0,
+  "models": {
+    "builder": "poolside/laguna-xs-2.1",
+    "examiner": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "gate": {
+    "pass": false,
+    "passed": 18,
+    "total": 28,
+    "error": null,
+    "results": [
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R10",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1,R2",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R6",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R7",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R9",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R1",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R2",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R3",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": false
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": true
+      },
+      {
+        "rule": "R8",
+        "runs": 3,
+        "pass": true
+      }
+    ]
+  },
+  "mutation": {
+    "planted": 16,
+    "caught": 16,
+    "mutants": [
+      {
+        "mutation": "<= -> <",
+        "caught": true
+      },
+      {
+        "mutation": " >  ->  >= ",
+        "caught": true
+      },
+      {
+        "mutation": " \\+  ->  - ",
+        "caught": true
+      },
+      {
+        "mutation": "&& -> ||",
+        "caught": true
+      },
+      {
+        "mutation": "\\b(\\d{2,})\\b -> n+1",
+        "caught": true
+      },
+      {
+        "mutation": "true -> false",
+        "caught": true
+      },
+      {
+        "mutation": "action left out (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong action (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong argument (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "action done twice (members_cancel)",
+        "caught": true
+      },
+      {
+        "mutation": "action left out (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong action (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "wrong argument (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "action done twice (members_freeze)",
+        "caught": true
+      },
+      {
+        "mutation": "money left out",
+        "caught": true
+      },
+      {
+        "mutation": "wrong amount",
+        "caught": true
+      }
+    ]
+  },
+  "action_coverage": {
+    "checked": [
+      "members_cancel",
+      "members_freeze"
+    ],
+    "unchecked": []
+  },
+  "at": "2026-12-20T06:43:09.220Z"
+}
